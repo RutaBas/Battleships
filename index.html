@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Battleships</title>
+
+  <meta name="theme-color" content="#081118">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Battleships">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div id="bg" aria-hidden="true">
+    <div class="bg-rings"></div>
+    <div class="bg-grid"></div>
+    <div class="bg-sweep"></div>
+    <div class="bg-scan"></div>
+    <div class="blip b1"></div>
+    <div class="blip b2"></div>
+  </div>
+
+  <!-- ================= START SCREEN ================= -->
+  <main id="screen-home" class="screen active">
+    <button id="gear" class="gear" aria-label="Settings">&#9881;</button>
+    <h1>BATTLESHIPS</h1>
+    <div class="tag">&mdash; FIND THE FLEET &mdash;</div>
+    <div class="tiers">
+      <button class="tierbtn" data-tier="1"><b>HARBOR CALM</b><span id="tinfo-1">6&times;6 &middot; &mdash;</span></button>
+      <button class="tierbtn" data-tier="2"><b>CHOPPY WATERS</b><span id="tinfo-2">8&times;8 &middot; &mdash;</span></button>
+      <button class="tierbtn" data-tier="3"><b>ROUGH SEAS</b><span id="tinfo-3">10&times;10 &middot; &mdash;</span></button>
+      <button class="tierbtn storm" data-tier="4"><b>PERFECT STORM</b><span id="tinfo-4">10&times;10 &middot; &mdash;</span></button>
+    </div>
+    <button id="continue" class="contbtn" hidden>&#9654; CONTINUE</button>
+  </main>
+
+  <!-- ================= GAME SCREEN ================= -->
+  <main id="screen-game" class="screen">
+    <div class="hud">
+      <span id="timer">T 0:00</span>
+      <span id="fleet" class="fleet"></span>
+    </div>
+
+    <div id="stage" class="boardwrap">
+      <div class="boardrow">
+        <div id="grid"></div>
+        <div id="rowclues" class="cluecol"></div>
+      </div>
+      <div class="bottomrow">
+        <div id="colclues" class="cluerow"></div>
+        <div class="cluespacer"></div>
+      </div>
+
+      <div id="wedge" class="sweepwedge"></div>
+      <div id="toast" class="toast"></div>
+
+      <div id="statspanel" class="statspanel">
+        <b>FLEET FOUND</b>
+        <div class="row2">
+          <span id="st-time"></span><span id="st-best"></span><span id="st-streak"></span>
+        </div>
+        <div class="panelbtns">
+          <button id="btn-share" class="pbtn">SHARE</button>
+          <button id="btn-newgame" class="pbtn green">NEW GAME</button>
+          <button id="btn-winmenu" class="pbtn">MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="hintline"></div>
+
+    <div class="actions">
+      <button id="btn-undo">UNDO</button>
+      <button id="btn-hint">HINT</button>
+      <button id="btn-reset">RESET</button>
+      <button id="btn-menu">MENU</button>
+    </div>
+  </main>
+
+  <!-- ================= SETTINGS ================= -->
+  <div id="settings" class="modal" hidden>
+    <div class="panel">
+      <b>SETTINGS</b>
+      <button id="tog-sound" class="togbtn">SOUND: ON</button>
+      <button id="tog-haptics" class="togbtn">HAPTICS: ON</button>
+      <button id="settings-close" class="togbtn close">CLOSE</button>
+    </div>
+  </div>
+
+  <!-- ================= SCANNING ================= -->
+  <div id="scanning" class="scanning"><span>SCANNING&hellip;</span></div>
+
+  <script src="src/logic.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,613 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Battleships — visual directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Share+Tech+Mono&family=Archivo+Black&family=Nunito+Sans:wght@400;700;800&family=IM+Fell+English:ital@0;1&family=Crimson+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --page-bg:#e8eaee; --card:#ffffff; --ink:#23272f; --muted:#6b7280;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--page-bg);color:var(--ink);
+       font:16px/1.5 "Nunito Sans",system-ui,sans-serif;padding:24px 16px 64px}
+  .wrap{max-width:760px;margin:0 auto}
+  h1{font-size:26px;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 28px;font-size:14px}
+  .card{background:var(--card);border-radius:16px;padding:20px;
+        box-shadow:0 2px 10px rgba(0,0,0,.08);margin-bottom:28px}
+  .card h2{margin:0 0 2px;font-size:20px}
+  .anchor{color:var(--muted);font-size:14px;margin:0 0 16px;font-style:italic}
+  .mock{border-radius:12px;padding:18px;display:flex;flex-direction:column;
+        gap:14px;align-items:center}
+  .hud{display:flex;justify-content:space-between;width:100%;max-width:320px;
+       align-items:center;font-size:14px}
+  .boardrow{display:flex;align-items:center;gap:8px}
+  .grid{display:grid;grid-template-columns:repeat(4,44px);gap:4px}
+  .cluecol{display:grid;grid-template-rows:repeat(4,44px);gap:4px;
+           align-items:center;justify-items:center;font-size:16px}
+  .cluerow{display:grid;grid-template-columns:repeat(4,44px);gap:4px;
+           justify-items:center;font-size:16px;margin-top:6px}
+  .cell{width:44px;height:44px;border-radius:8px;position:relative}
+  .water::after{content:"";position:absolute;inset:0;margin:auto;width:8px;
+                height:8px;border-radius:50%}
+  .ship{border-radius:6px}
+  .ship.endL{border-radius:22px 6px 6px 22px}
+  .ship.endR{border-radius:6px 22px 22px 6px}
+  .ship.sub{border-radius:50%;transform:scale(.82)}
+  .swatches{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0 4px}
+  .sw{width:104px}
+  .chip{height:56px;border-radius:10px;border:1px solid rgba(0,0,0,.08)}
+  .sw p{margin:6px 0 0;font-size:12px;line-height:1.35;color:var(--muted)}
+  .sw b{display:block;color:var(--ink);font-size:12px}
+  .type p{margin:10px 0 0}
+  .meta{font-size:13px;color:var(--muted);margin-top:14px;line-height:1.6}
+  .meta b{color:var(--ink)}
+  .ladder{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}
+  .ladder span{background:#f1f3f7;border:1px solid #dfe3ea;border-radius:999px;
+               padding:6px 14px;font-size:14px;font-weight:700}
+  .ladder .arrow{background:none;border:none;padding:6px 0;color:var(--muted)}
+  .bars{display:flex;align-items:flex-end;gap:10px;height:48px;margin-top:8px}
+  .bars div{background:#c3c9d4;border-radius:3px 3px 0 0;width:26px}
+  .bars span{font-size:11px;color:var(--muted);text-align:center;display:block}
+
+  /* ---------- A · RADAR ROOM ---------- */
+  .A .mock{background:#06121a;box-shadow:inset 0 0 60px rgba(46,232,108,.05)}
+  .A .hud{color:#9fe8c0;font-family:"Share Tech Mono",monospace}
+  .A .hud .fleet{color:#2ee86c;letter-spacing:2px}
+  .A .cell{background:#0b2230;border:1px solid #123447}
+  .A .water{background:#081a26}
+  .A .water::after{background:#1d5a72}
+  .A .ship{background:#2ee86c;border-color:#2ee86c;
+           box-shadow:0 0 10px rgba(46,232,108,.55)}
+  .A .sel{outline:2px solid #39d0d8;outline-offset:-2px;
+          box-shadow:0 0 12px rgba(57,208,216,.5)}
+  .A .cluecol,.A .cluerow{color:#39d0d8;font-family:"Share Tech Mono",monospace}
+  .A .clue-done{color:#2a5a4a;text-decoration:line-through}
+  .A .h{font-family:"Rajdhani",sans-serif;font-weight:700}
+
+  /* ---------- A MUTED VARIANTS ---------- */
+  .A1 .mock{background:#081118;box-shadow:inset 0 0 60px rgba(58,157,109,.04)}
+  .A1 .hud{color:#7fae95;font-family:"Share Tech Mono",monospace}
+  .A1 .hud .fleet{color:#3a9d6d;letter-spacing:2px}
+  .A1 .cell{background:#0c1d29;border:1px solid #143244}
+  .A1 .water{background:#0a1722}
+  .A1 .water::after{background:#2a5a70}
+  .A1 .ship{background:#3a9d6d;border-color:#3a9d6d;
+            box-shadow:0 0 8px rgba(58,157,109,.3)}
+  .A1 .sel{outline:2px solid #4d9aa6;outline-offset:-2px;
+           box-shadow:0 0 8px rgba(77,154,166,.3)}
+  .A1 .cluecol,.A1 .cluerow{color:#4d9aa6;font-family:"Share Tech Mono",monospace}
+  .A1 .clue-done{color:#2c4a3e;text-decoration:line-through}
+
+  .A2 .mock{background:#0a1014}
+  .A2 .hud{color:#93a8a0;font-family:"Share Tech Mono",monospace}
+  .A2 .hud .fleet{color:#6f9481;letter-spacing:2px}
+  .A2 .cell{background:#131e25;border:1px solid #1e2d36}
+  .A2 .water{background:#0e181e}
+  .A2 .water::after{background:#3d5a66}
+  .A2 .ship{background:#6f9481;border-color:#6f9481;
+            box-shadow:0 0 6px rgba(111,148,129,.22)}
+  .A2 .sel{outline:2px solid #7c95a3;outline-offset:-2px}
+  .A2 .cluecol,.A2 .cluerow{color:#8fa6b2;font-family:"Share Tech Mono",monospace}
+  .A2 .clue-done{color:#3c4a45;text-decoration:line-through}
+
+  .A3 .mock{background:#071418;box-shadow:inset 0 0 60px rgba(95,156,132,.04)}
+  .A3 .hud{color:#8caa9d;font-family:"Share Tech Mono",monospace}
+  .A3 .hud .fleet{color:#5f9c84;letter-spacing:2px}
+  .A3 .cell{background:#0d2026;border:1px solid #163038}
+  .A3 .water{background:#0a1a1f}
+  .A3 .water::after{background:#31606b}
+  .A3 .ship{background:#5f9c84;border-color:#5f9c84;
+            box-shadow:0 0 7px rgba(95,156,132,.25)}
+  .A3 .sel{outline:2px solid #6aa7b0;outline-offset:-2px}
+  .A3 .cluecol,.A3 .cluerow{color:#6aa7b0;font-family:"Share Tech Mono",monospace}
+  .A3 .clue-done{color:#34504a;text-decoration:line-through}
+
+  .variants{display:flex;flex-wrap:wrap;gap:16px}
+  .variants .v{flex:1 1 220px}
+  .variants .mock{padding:12px;gap:10px}
+  .variants .grid{grid-template-columns:repeat(4,34px)}
+  .variants .cell{width:34px;height:34px;border-radius:6px}
+  .variants .cluecol{grid-template-rows:repeat(4,34px);font-size:13px}
+  .variants .cluerow{grid-template-columns:repeat(4,34px);font-size:13px}
+  .variants .hud{font-size:11px;max-width:250px}
+  .variants h3{margin:0 0 8px;font-size:15px}
+  .variants .sw{width:88px}
+  .variants .chip{height:34px}
+  .variants .swatches{margin:10px 0 0;gap:8px}
+
+  /* ---------- A1 START SCREEN ---------- */
+  .homewrap{display:flex;justify-content:center}
+  .home{width:340px;height:640px;border-radius:28px;background:#081118;
+        position:relative;overflow:hidden;border:1px solid #143244;
+        display:flex;flex-direction:column;align-items:center;
+        padding:56px 24px 24px;font-family:"Share Tech Mono",monospace}
+  .home .bg-rings{position:absolute;inset:-40%;
+    background:repeating-radial-gradient(circle at 50% 38%,
+      transparent 0 77px, rgba(58,157,109,.16) 77px 80px);pointer-events:none}
+  .home .bg-grid{position:absolute;inset:0;
+    background:repeating-linear-gradient(0deg,transparent 0 39px,rgba(77,154,166,.13) 39px 40px),
+               repeating-linear-gradient(90deg,transparent 0 39px,rgba(77,154,166,.13) 39px 40px);
+    pointer-events:none}
+  .home .bg-sweep{position:absolute;left:50%;top:38%;width:900px;height:900px;
+    margin:-450px 0 0 -450px;border-radius:50%;
+    background:conic-gradient(from 0deg,rgba(58,157,109,.10) 0deg,transparent 70deg,transparent 360deg);
+    animation:sweep 9s linear infinite;pointer-events:none}
+  .home .bg-scan{position:absolute;inset:0;
+    background:repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px);
+    pointer-events:none}
+  @keyframes sweep{to{transform:rotate(360deg)}}
+  .home .blip{position:absolute;width:6px;height:6px;border-radius:50%;
+    background:#3a9d6d;box-shadow:0 0 8px rgba(58,157,109,.8);
+    animation:blip 9s linear infinite;pointer-events:none}
+  @keyframes blip{0%,4%{opacity:0}6%{opacity:.9}30%{opacity:.15}100%{opacity:0}}
+  .home h2{font-family:"Rajdhani",sans-serif;font-weight:700;font-size:34px;
+    letter-spacing:6px;color:#cfe8db;margin:0;position:relative;
+    text-shadow:0 0 18px rgba(58,157,109,.5)}
+  .home .tag{color:#4d9aa6;font-size:11px;letter-spacing:3px;margin:6px 0 34px;
+    position:relative}
+  .tierbtn{position:relative;width:100%;display:flex;justify-content:space-between;
+    align-items:baseline;background:rgba(12,29,41,.82);border:1px solid #143244;
+    border-radius:10px;padding:14px 16px;margin-bottom:12px;color:#cfe8db}
+  .tierbtn b{font-family:"Rajdhani",sans-serif;font-weight:600;font-size:17px;
+    letter-spacing:1px}
+  .tierbtn span{font-size:11px;color:#4d9aa6}
+  .tierbtn.storm{border-color:#2c4a3e}
+  .contbtn{position:relative;width:100%;text-align:center;margin-top:14px;
+    background:transparent;border:1px solid #4d9aa6;border-radius:10px;
+    padding:13px;color:#4d9aa6;font-size:13px;letter-spacing:2px;
+    box-shadow:0 0 10px rgba(77,154,166,.15)}
+  .home .gear{position:absolute;top:18px;right:20px;color:#2c4a3e;font-size:18px}
+
+  /* ---------- A1 WIN / FEEDBACK DEMO ---------- */
+  .sndrow{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 18px}
+  .sndbtn{background:#0c1d29;border:1px solid #4d9aa6;color:#7fc4cf;
+    border-radius:8px;padding:10px 14px;font-family:"Share Tech Mono",monospace;
+    font-size:12px;cursor:pointer;letter-spacing:1px;transition:box-shadow .12s ease-out}
+  .sndbtn:active{box-shadow:0 0 12px rgba(77,154,166,.5)}
+  .sndbtn.green{border-color:#3a9d6d;color:#8fd0af}
+  .winstage{position:relative;overflow:hidden;border-radius:12px}
+  .sweepwedge{position:absolute;left:50%;top:50%;width:700px;height:700px;
+    margin:-350px 0 0 -350px;border-radius:50%;opacity:0;pointer-events:none;
+    background:conic-gradient(from 0deg,rgba(58,157,109,.38) 0 32deg,transparent 32deg)}
+  .sweepwedge.go{opacity:1;animation:winsweep 1.9s ease-in-out forwards}
+  @keyframes winsweep{from{transform:rotate(0)}to{transform:rotate(360deg);opacity:0}}
+  .pre{opacity:.22;box-shadow:none!important}
+  .lit{opacity:1!important;transition:opacity .25s ease-out,box-shadow .25s ease-out;
+    box-shadow:0 0 16px rgba(58,157,109,.85)!important}
+  .statspanel{position:absolute;left:10px;right:10px;bottom:10px;z-index:3;
+    transform:translateY(130%);transition:transform .3s ease-out;
+    background:rgba(12,29,41,.96);border:1px solid #3a9d6d;border-radius:10px;
+    padding:14px 12px;color:#cfe8db;font-family:"Share Tech Mono",monospace;
+    font-size:12px;text-align:center;letter-spacing:1px;
+    box-shadow:0 0 18px rgba(58,157,109,.25)}
+  .statspanel.show{transform:none}
+  .statspanel b{font-family:"Rajdhani",sans-serif;font-size:18px;letter-spacing:3px;
+    color:#8fd0af;display:block;margin-bottom:6px}
+  .statspanel .row2{display:flex;justify-content:center;gap:14px;color:#4d9aa6}
+  .shakeit{animation:shakeb .5s}
+  @keyframes shakeb{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(3px)}
+    30%,70%{transform:translateX(-4px)}40%,60%{transform:translateX(4px)}
+    50%{transform:translateX(-3px)}}
+  .amberflash .cluecol span,.amberflash .cluerow span{color:#c99a5f!important}
+  .toast{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:3;
+    background:rgba(8,17,24,.92);border:1px solid #c99a5f;color:#c99a5f;
+    border-radius:8px;padding:8px 14px;font-family:"Share Tech Mono",monospace;
+    font-size:12px;letter-spacing:2px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.show{opacity:1}
+
+  /* ---------- B · SIGNAL FLAGS ---------- */
+  .B .mock{background:#f7f3e9;border:1px solid #e5ddc9}
+  .B .hud{color:#1d3557;font-family:"Nunito Sans",sans-serif;font-weight:800}
+  .B .hud .fleet{color:#e63946;letter-spacing:2px}
+  .B .cell{background:#ffffff;border:2px solid #d7e3ea}
+  .B .water{background:#a8dadc33;border-color:#a8dadc}
+  .B .water::after{background:#457b9d}
+  .B .ship{background:#1d3557;border-color:#1d3557;
+           box-shadow:0 3px 0 #14263f}
+  .B .sel{border-color:#e63946;box-shadow:0 3px 0 #b02a34}
+  .B .cluecol,.B .cluerow{color:#1d3557;font-family:"Archivo Black",sans-serif;
+                          font-size:15px}
+  .B .clue-done{color:#b9c6cf}
+  .B .h{font-family:"Archivo Black",sans-serif}
+
+  /* ---------- C · CHART TABLE ---------- */
+  .C .mock{background:#efe6d0;border:1px solid #d9cba9;
+    background-image:repeating-linear-gradient(0deg,transparent 0 21px,#e3d6ba 21px 22px),
+                     repeating-linear-gradient(90deg,transparent 0 21px,#e3d6ba 21px 22px)}
+  .C .hud{color:#22364a;font-family:"IM Fell English",serif;font-style:italic}
+  .C .hud .fleet{color:#9e2b25;letter-spacing:2px;font-style:normal}
+  .C .cell{background:#f6efdd;border:1px solid #c9b98f}
+  .C .water{background:#dfe6df}
+  .C .water::after{background:#5b8a9a}
+  .C .ship{background:#22364a;border-color:#22364a}
+  .C .sel{outline:2px solid #9e2b25;outline-offset:-2px}
+  .C .cluecol,.C .cluerow{color:#22364a;font-family:"IM Fell English",serif;
+                          font-size:18px}
+  .C .clue-done{color:#b3a375;text-decoration:line-through}
+  .C .h{font-family:"IM Fell English",serif;font-weight:400}
+</style>
+
+<div class="wrap">
+  <h1>Battleships — pick a direction</h1>
+  <p class="sub">Three visual identities and three difficulty-name ladders.
+  Pick one of each, or mix (e.g. direction A with ladder 2).</p>
+
+  <!-- ============ DIRECTION A ============ -->
+  <div class="card A">
+    <h2 class="h" style="letter-spacing:1px">A · RADAR ROOM</h2>
+    <p class="anchor">Battleships feels like reading a sonar screen in a dark
+    combat information center — phosphor glow, precise, quietly tense.</p>
+    <div class="mock">
+      <div class="hud"><span>T 04:32</span><span class="fleet">▮▮▮▮ ▮▮▮ ▮▮ ·</span></div>
+      <div class="boardrow">
+        <div class="grid">
+          <div class="cell ship endL"></div><div class="cell ship"></div>
+          <div class="cell ship endR"></div><div class="cell water"></div>
+          <div class="cell water"></div><div class="cell water"></div>
+          <div class="cell water"></div><div class="cell water"></div>
+          <div class="cell ship sub"></div><div class="cell water"></div>
+          <div class="cell"></div><div class="cell"></div>
+          <div class="cell water"></div><div class="cell"></div>
+          <div class="cell sel"></div><div class="cell"></div>
+        </div>
+        <div class="cluecol"><span>3</span><span class="clue-done">0</span><span>2</span><span>1</span></div>
+      </div>
+      <div class="cluerow"><span>2</span><span>1</span><span>2</span><span>1</span></div>
+    </div>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background:#06121a"></div><p><b>#06121A</b>abyss background</p></div>
+      <div class="sw"><div class="chip" style="background:#2ee86c"></div><p><b>#2EE86C</b>phosphor ship</p></div>
+      <div class="sw"><div class="chip" style="background:#39d0d8"></div><p><b>#39D0D8</b>cyan interactive</p></div>
+      <div class="sw"><div class="chip" style="background:#ffb347"></div><p><b>#FFB347</b>amber hint/alert</p></div>
+    </div>
+    <div class="type">
+      <p style="font-family:'Rajdhani';font-weight:700;font-size:24px">Rajdhani — headings &amp; buttons</p>
+      <p style="font-family:'Share Tech Mono';font-size:16px">Share Tech Mono — clues, timer, stats</p>
+    </div>
+    <p class="meta"><b>Motion:</b> snappy military-precise, 0.12s ease-out;
+    sonar-ping ripple when a ship cell is marked.<br>
+    <b>Win:</b> a radar sweep arcs across the board revealing the fleet in
+    green afterglow, one ascending ping per ship + short haptic per ping.</p>
+  </div>
+
+  <!-- ============ A · MUTED VARIANTS ============ -->
+  <div class="card">
+    <h2 style="font-family:'Rajdhani';letter-spacing:1px">A · RADAR ROOM — muted variants</h2>
+    <p class="anchor">Same concept, fonts, and motion as A — only the palette
+    is turned down. Ordered from "just dimmer" to "most muted".</p>
+    <div class="variants">
+
+      <div class="v A1">
+        <h3>A1 · Low-power phosphor</h3>
+        <div class="mock">
+          <div class="hud"><span>T 04:32</span><span class="fleet">▮▮▮▮ ▮▮▮ ▮▮ ·</span></div>
+          <div class="boardrow">
+            <div class="grid">
+              <div class="cell ship endL"></div><div class="cell ship"></div>
+              <div class="cell ship endR"></div><div class="cell water"></div>
+              <div class="cell water"></div><div class="cell water"></div>
+              <div class="cell water"></div><div class="cell water"></div>
+              <div class="cell ship sub"></div><div class="cell water"></div>
+              <div class="cell"></div><div class="cell"></div>
+              <div class="cell water"></div><div class="cell"></div>
+              <div class="cell sel"></div><div class="cell"></div>
+            </div>
+            <div class="cluecol"><span>3</span><span class="clue-done">0</span><span>2</span><span>1</span></div>
+          </div>
+          <div class="cluerow"><span>2</span><span>1</span><span>2</span><span>1</span></div>
+        </div>
+        <div class="swatches">
+          <div class="sw"><div class="chip" style="background:#3a9d6d"></div><p><b>#3A9D6D</b>ship green</p></div>
+          <div class="sw"><div class="chip" style="background:#4d9aa6"></div><p><b>#4D9AA6</b>interactive</p></div>
+          <div class="sw"><div class="chip" style="background:#c99a5f"></div><p><b>#C99A5F</b>hint/alert</p></div>
+        </div>
+      </div>
+
+      <div class="v A3">
+        <h3>A2 · Deep sonar</h3>
+        <div class="mock">
+          <div class="hud"><span>T 04:32</span><span class="fleet">▮▮▮▮ ▮▮▮ ▮▮ ·</span></div>
+          <div class="boardrow">
+            <div class="grid">
+              <div class="cell ship endL"></div><div class="cell ship"></div>
+              <div class="cell ship endR"></div><div class="cell water"></div>
+              <div class="cell water"></div><div class="cell water"></div>
+              <div class="cell water"></div><div class="cell water"></div>
+              <div class="cell ship sub"></div><div class="cell water"></div>
+              <div class="cell"></div><div class="cell"></div>
+              <div class="cell water"></div><div class="cell"></div>
+              <div class="cell sel"></div><div class="cell"></div>
+            </div>
+            <div class="cluecol"><span>3</span><span class="clue-done">0</span><span>2</span><span>1</span></div>
+          </div>
+          <div class="cluerow"><span>2</span><span>1</span><span>2</span><span>1</span></div>
+        </div>
+        <div class="swatches">
+          <div class="sw"><div class="chip" style="background:#5f9c84"></div><p><b>#5F9C84</b>ship sage-teal</p></div>
+          <div class="sw"><div class="chip" style="background:#6aa7b0"></div><p><b>#6AA7B0</b>interactive</p></div>
+          <div class="sw"><div class="chip" style="background:#b08d62"></div><p><b>#B08D62</b>hint/alert</p></div>
+        </div>
+      </div>
+
+      <div class="v A2">
+        <h3>A3 · Night watch</h3>
+        <div class="mock">
+          <div class="hud"><span>T 04:32</span><span class="fleet">▮▮▮▮ ▮▮▮ ▮▮ ·</span></div>
+          <div class="boardrow">
+            <div class="grid">
+              <div class="cell ship endL"></div><div class="cell ship"></div>
+              <div class="cell ship endR"></div><div class="cell water"></div>
+              <div class="cell water"></div><div class="cell water"></div>
+              <div class="cell water"></div><div class="cell water"></div>
+              <div class="cell ship sub"></div><div class="cell water"></div>
+              <div class="cell"></div><div class="cell"></div>
+              <div class="cell water"></div><div class="cell"></div>
+              <div class="cell sel"></div><div class="cell"></div>
+            </div>
+            <div class="cluecol"><span>3</span><span class="clue-done">0</span><span>2</span><span>1</span></div>
+          </div>
+          <div class="cluerow"><span>2</span><span>1</span><span>2</span><span>1</span></div>
+        </div>
+        <div class="swatches">
+          <div class="sw"><div class="chip" style="background:#6f9481"></div><p><b>#6F9481</b>ship gray-green</p></div>
+          <div class="sw"><div class="chip" style="background:#7c95a3"></div><p><b>#7C95A3</b>interactive</p></div>
+          <div class="sw"><div class="chip" style="background:#b3987a"></div><p><b>#B3987A</b>hint/alert</p></div>
+        </div>
+      </div>
+
+    </div>
+    <p class="meta"><b>All variants:</b> glow strength cut roughly in half vs. the
+    original A; backgrounds stay near-black so the "dark radar room" feel is
+    unchanged. Fonts, motion, and the win sweep are identical to A.</p>
+  </div>
+
+  <!-- ============ A1 START SCREEN ============ -->
+  <div class="card">
+    <h2 style="font-family:'Rajdhani';letter-spacing:1px">A1 · Start screen mockup</h2>
+    <p class="anchor">Custom themed background: a slow radar sweep (animated),
+    faint sonar rings and grid, subtle scanlines, and a couple of contact
+    "blips". The same background carries into the game screen at about half
+    this intensity so it never competes with the board.</p>
+    <div class="homewrap">
+      <div class="home">
+        <div class="bg-rings"></div>
+        <div class="bg-grid"></div>
+        <div class="bg-sweep"></div>
+        <div class="bg-scan"></div>
+        <div class="blip" style="left:64%;top:30%"></div>
+        <div class="blip" style="left:30%;top:47%;animation-delay:-4.5s"></div>
+        <div class="gear">⚙</div>
+        <h2>BATTLESHIPS</h2>
+        <div class="tag">— FIND THE FLEET —</div>
+        <div class="tierbtn"><b>HARBOR CALM</b><span>6×6 · best 1:42</span></div>
+        <div class="tierbtn"><b>CHOPPY WATERS</b><span>8×8 · best 4:07</span></div>
+        <div class="tierbtn"><b>ROUGH SEAS</b><span>10×10 · —</span></div>
+        <div class="tierbtn storm"><b>PERFECT STORM</b><span>10×10 · —</span></div>
+        <div class="contbtn">▶ CONTINUE — ROUGH SEAS 2:13</div>
+      </div>
+    </div>
+    <p class="meta"><b>Notes:</b> the sweep originates behind the title so the
+    top of the screen feels like the radar scope's center; buttons sit on
+    slightly translucent panels so the background reads through without
+    hurting label contrast; Perfect Storm's border is dimmer — it reads as
+    "further down in the dark". Continue only appears when a save exists.</p>
+  </div>
+
+  <!-- ============ A1 WIN / FEEDBACK DEMO ============ -->
+  <div class="card">
+    <h2 style="font-family:'Rajdhani';letter-spacing:1px">A1 · Sounds, win &amp; mistake feedback — playable</h2>
+    <p class="anchor">Browsers only allow audio after a tap, so the previews are
+    buttons. These are the real WebAudio tones the game will use (no audio
+    files). Battleships has no lose state — it's a pure logic puzzle — so the
+    only "negative" moment is a full-but-wrong board: gentle shake + amber
+    clues, previewed below.</p>
+    <div class="sndrow">
+      <button class="sndbtn green" onclick="sndFound()">🔊 ship found (pulse)</button>
+      <button class="sndbtn green" onclick="sndWin()">🔊 win pings (ascending)</button>
+    </div>
+    <p style="margin:0 0 6px;font-size:13px"><b>Mark-ship sound — pick one:</b></p>
+    <div class="sndrow">
+      <button class="sndbtn green" onclick="sndBlip()">🔊 1 · sonar echo (falling chirp)</button>
+      <button class="sndbtn green" onclick="sndThunk()">🔊 2 · depth thunk (+ faint echo)</button>
+      <button class="sndbtn green" onclick="sndDit()">🔊 3 · contact dit (quick rise)</button>
+    </div>
+    <div class="homewrap">
+      <div class="v A1" style="width:260px">
+        <div class="mock winstage" id="winstage">
+          <div class="hud"><span>T 04:32</span><span class="fleet">▮▮▮ ▮ ·</span></div>
+          <div class="boardrow" id="winboard">
+            <div class="grid">
+              <div class="cell ship endL pre ws1"></div><div class="cell ship pre ws1"></div>
+              <div class="cell ship endR pre ws1"></div><div class="cell water"></div>
+              <div class="cell water"></div><div class="cell water"></div>
+              <div class="cell water"></div><div class="cell water"></div>
+              <div class="cell ship sub pre ws2"></div><div class="cell water"></div>
+              <div class="cell ship sub pre ws3"></div><div class="cell water"></div>
+              <div class="cell water"></div><div class="cell water"></div>
+              <div class="cell water"></div><div class="cell water"></div>
+            </div>
+            <div class="cluecol"><span>3</span><span>0</span><span>2</span><span>0</span></div>
+          </div>
+          <div class="cluerow"><span>2</span><span>1</span><span>2</span><span>0</span></div>
+          <div class="sweepwedge" id="wedge"></div>
+          <div class="toast" id="toast">CHECK YOUR CLUES</div>
+          <div class="statspanel" id="stats">
+            <b>FLEET FOUND</b>
+            <div class="row2"><span>TIME 4:32</span><span>BEST 4:07</span><span>STREAK 3</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sndrow" style="justify-content:center;margin-top:14px">
+      <button class="sndbtn green" onclick="playWin()">▶ play win animation</button>
+      <button class="sndbtn" onclick="playMistake()">▶ play mistake feedback</button>
+    </div>
+    <p class="meta"><b>Win sequence:</b> radar wedge sweeps once around the
+    board; each ship lights with green afterglow as the sweep passes it, with
+    one ascending sonar ping (+ short haptic) per ship; the stats panel then
+    slides up with Share / New Game. <b>Mistake:</b> board shakes once, clues
+    flash amber, "CHECK YOUR CLUES" toast — nothing is revealed.</p>
+  </div>
+
+  <script>
+    let actx;
+    function ctx(){ return actx || (actx = new (window.AudioContext||window.webkitAudioContext)()); }
+    function tone(freq, t0, dur, vol, type){
+      const c = ctx(), o = c.createOscillator(), g = c.createGain();
+      o.type = type || "sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol, c.currentTime + t0);
+      g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + t0 + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(c.currentTime + t0); o.stop(c.currentTime + t0 + dur + 0.05);
+    }
+    function sndTick(){ tone(880, 0, 0.07, 0.12, "triangle"); }
+    function chirp(f0, f1, t0, dur, vol, type){
+      const c = ctx(), o = c.createOscillator(), g = c.createGain();
+      o.type = type || "sine";
+      o.frequency.setValueAtTime(f0, c.currentTime + t0);
+      o.frequency.exponentialRampToValueAtTime(f1, c.currentTime + t0 + dur);
+      g.gain.setValueAtTime(vol, c.currentTime + t0);
+      g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + t0 + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(c.currentTime + t0); o.stop(c.currentTime + t0 + dur + 0.05);
+    }
+    function sndBlip(){ chirp(1250, 520, 0, 0.12, 0.13); }
+    function sndThunk(){ chirp(300, 190, 0, 0.10, 0.16); chirp(300, 190, 0.13, 0.08, 0.05); }
+    function sndDit(){ chirp(620, 990, 0, 0.06, 0.11, "triangle"); }
+    function sndFound(){ tone(520, 0, 0.25, 0.15); tone(660, 0.12, 0.3, 0.15); }
+    function sndWin(){ [392,494,587,740].forEach((f,i)=>tone(f, i*0.28, 0.42, 0.16)); }
+    function buzz(ms){ if (navigator.vibrate) navigator.vibrate(ms); }
+    function playWin(){
+      const wedge = document.getElementById("wedge"),
+            stats = document.getElementById("stats");
+      stats.classList.remove("show");
+      document.querySelectorAll(".ws1,.ws2,.ws3").forEach(el=>{el.classList.remove("lit");el.classList.add("pre");});
+      wedge.classList.remove("go"); void wedge.offsetWidth; wedge.classList.add("go");
+      const light = (cls,t,f)=>setTimeout(()=>{
+        document.querySelectorAll("."+cls).forEach(el=>{el.classList.remove("pre");el.classList.add("lit");});
+        tone(f,0,0.42,0.16); buzz(15);
+      },t);
+      light("ws1", 350, 440); light("ws2", 900, 554); light("ws3", 1400, 660);
+      setTimeout(()=>{ tone(880,0,0.5,0.14); stats.classList.add("show"); }, 2000);
+    }
+    function playMistake(){
+      const st = document.getElementById("winstage"),
+            toast = document.getElementById("toast");
+      document.getElementById("stats").classList.remove("show");
+      st.classList.remove("shakeit"); void st.offsetWidth;
+      st.classList.add("shakeit"); st.classList.add("amberflash");
+      toast.classList.add("show");
+      tone(220, 0, 0.18, 0.12, "sawtooth"); buzz([40,40,40]);
+      setTimeout(()=>{ st.classList.remove("amberflash"); toast.classList.remove("show"); }, 1300);
+    }
+  </script>
+
+  <!-- ============ DIRECTION B ============ -->
+  <div class="card B">
+    <h2 class="h">B · SIGNAL FLAGS</h2>
+    <p class="anchor">Battleships feels like a bright day at a regatta —
+    crisp signal flags, bold nautical navy &amp; red, playful and friendly.</p>
+    <div class="mock">
+      <div class="hud"><span>⏱ 4:32</span><span class="fleet">▮▮▮▮ ▮▮▮ ▮▮ ·</span></div>
+      <div class="boardrow">
+        <div class="grid">
+          <div class="cell ship endL"></div><div class="cell ship"></div>
+          <div class="cell ship endR"></div><div class="cell water"></div>
+          <div class="cell water"></div><div class="cell water"></div>
+          <div class="cell water"></div><div class="cell water"></div>
+          <div class="cell ship sub"></div><div class="cell water"></div>
+          <div class="cell"></div><div class="cell"></div>
+          <div class="cell water"></div><div class="cell"></div>
+          <div class="cell sel"></div><div class="cell"></div>
+        </div>
+        <div class="cluecol"><span>3</span><span class="clue-done">0</span><span>2</span><span>1</span></div>
+      </div>
+      <div class="cluerow"><span>2</span><span>1</span><span>2</span><span>1</span></div>
+    </div>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background:#f7f3e9"></div><p><b>#F7F3E9</b>sailcloth background</p></div>
+      <div class="sw"><div class="chip" style="background:#1d3557"></div><p><b>#1D3557</b>navy ships &amp; text</p></div>
+      <div class="sw"><div class="chip" style="background:#e63946"></div><p><b>#E63946</b>signal-red interactive</p></div>
+      <div class="sw"><div class="chip" style="background:#a8dadc"></div><p><b>#A8DADC</b>seafoam water</p></div>
+    </div>
+    <div class="type">
+      <p style="font-family:'Archivo Black';font-size:22px;color:#1d3557">Archivo Black — headings &amp; clues</p>
+      <p style="font-family:'Nunito Sans';font-weight:700;font-size:16px">Nunito Sans — body, labels, buttons</p>
+    </div>
+    <p class="meta"><b>Motion:</b> bouncy &amp; playful, 0.25s
+    cubic-bezier(.34,1.56,.64,1); cells pop when marked.<br>
+    <b>Win:</b> a string of maritime signal flags hoists across the top of the
+    screen while confetti in the palette colors falls, cheerful horn note.</p>
+  </div>
+
+  <!-- ============ DIRECTION C ============ -->
+  <div class="card C">
+    <h2 class="h" style="font-size:24px">C · Chart Table</h2>
+    <p class="anchor">Battleships feels like plotting positions in ink on a
+    captain's parchment chart — quiet, vintage, contemplative.</p>
+    <div class="mock">
+      <div class="hud"><span>bell 4:32</span><span class="fleet">▮▮▮▮ ▮▮▮ ▮▮ ·</span></div>
+      <div class="boardrow">
+        <div class="grid">
+          <div class="cell ship endL"></div><div class="cell ship"></div>
+          <div class="cell ship endR"></div><div class="cell water"></div>
+          <div class="cell water"></div><div class="cell water"></div>
+          <div class="cell water"></div><div class="cell water"></div>
+          <div class="cell ship sub"></div><div class="cell water"></div>
+          <div class="cell"></div><div class="cell"></div>
+          <div class="cell water"></div><div class="cell"></div>
+          <div class="cell sel"></div><div class="cell"></div>
+        </div>
+        <div class="cluecol"><span>3</span><span class="clue-done">0</span><span>2</span><span>1</span></div>
+      </div>
+      <div class="cluerow"><span>2</span><span>1</span><span>2</span><span>1</span></div>
+    </div>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background:#efe6d0"></div><p><b>#EFE6D0</b>parchment background</p></div>
+      <div class="sw"><div class="chip" style="background:#22364a"></div><p><b>#22364A</b>ink-navy ships &amp; text</p></div>
+      <div class="sw"><div class="chip" style="background:#9e2b25"></div><p><b>#9E2B25</b>wax-red interactive</p></div>
+      <div class="sw"><div class="chip" style="background:#5b8a9a"></div><p><b>#5B8A9A</b>chart-teal water</p></div>
+    </div>
+    <div class="type">
+      <p style="font-family:'IM Fell English';font-size:24px">IM Fell English — headings &amp; clues</p>
+      <p style="font-family:'Crimson Pro';font-size:17px">Crimson Pro — body, labels, buttons</p>
+    </div>
+    <p class="meta"><b>Motion:</b> smooth &amp; unhurried, 0.3s ease; marks
+    fade in like ink soaking into paper.<br>
+    <b>Win:</b> a red wax seal stamps down over the board — “FLEET FOUND” —
+    and a compass rose spins to rest; low ship's-bell chime.</p>
+  </div>
+
+  <!-- ============ LADDERS ============ -->
+  <div class="card">
+    <h2>Difficulty-name ladders</h2>
+    <p class="anchor">Four tiers: 6×6 → 8×8 → 10×10 → 10×10 minimal-givens.
+    Independent of the visual pick — any ladder works with any direction.</p>
+    <p style="margin:0"><b>1 · Sea State</b></p>
+    <div class="ladder"><span>Harbor Calm</span><span class="arrow">→</span>
+      <span>Choppy Waters</span><span class="arrow">→</span>
+      <span>Rough Seas</span><span class="arrow">→</span><span>Perfect Storm</span></div>
+    <p style="margin:0"><b>2 · Ocean Depth</b></p>
+    <div class="ladder"><span>Sunlit Zone</span><span class="arrow">→</span>
+      <span>Twilight Zone</span><span class="arrow">→</span>
+      <span>Midnight Zone</span><span class="arrow">→</span><span>The Abyss</span></div>
+    <p style="margin:0"><b>3 · Naval Rank</b></p>
+    <div class="ladder"><span>Deckhand</span><span class="arrow">→</span>
+      <span>Ensign</span><span class="arrow">→</span>
+      <span>Commander</span><span class="arrow">→</span><span>Fleet Admiral</span></div>
+  </div>
+
+  <!-- ============ SPACING ============ -->
+  <div class="card">
+    <h2>Spacing scale (shared)</h2>
+    <div class="bars">
+      <div style="height:6px"></div><div style="height:12px"></div>
+      <div style="height:24px"></div><div style="height:36px"></div>
+      <div style="height:48px"></div>
+    </div>
+    <p class="meta">4 / 8 / 16 / 24 / 32 px — used for all padding &amp; gaps;
+    tap targets ≥44px.</p>
+  </div>
+</div>
